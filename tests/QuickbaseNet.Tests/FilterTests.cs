@@ -103,6 +103,18 @@ public sealed class FilterTests
         Assert.Equal("{2.AF.'2025-12-01T09:05:00.000Z'}", Filter.Fid(2).After(new DateTime(2025, 12, 1, 9, 5, 0, DateTimeKind.Utc)).ToString());
     }
 
+    [Fact]
+    public void Filters_convert_date_times_to_utc_by_kind_or_offset()
+    {
+        var time = new DateTime(2025, 6, 1, 9, 0, 0, DateTimeKind.Unspecified);
+        var withOffset = new DateTimeOffset(time, TimeSpan.FromHours(2));
+        var local = withOffset.LocalDateTime;
+
+        Assert.Equal("{2.OAF.'2025-06-01T09:00:00.000Z'}", Filter.Fid(2).OnOrAfter(time).ToString());
+        Assert.Equal("{2.OAF.'2025-06-01T07:00:00.000Z'}", Filter.Fid(2).OnOrAfter(withOffset).ToString());
+        Assert.Equal("{2.OAF.'2025-06-01T07:00:00.000Z'}", Filter.Fid(2).OnOrAfter(local).ToString());
+    }
+
 #if !QB_NETSTANDARD
     [Fact]
     public void Date_only_values_format_as_dates()

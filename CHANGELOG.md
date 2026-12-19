@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `QuickbaseDotNet.AI`, a new package with Microsoft.Extensions.AI tools for any `IChatClient`. `AsAITools` gives a model allowlisted reads of apps, tables, records and reports. Upserts and deletes are opt-in and ask for approval by default.
 - An agent skill in `skills/quickbasenet` for coding agents.
 - `llms.txt` at the repository root.
+- Guidance on how writes and filters convert `DateTime` values to UTC and when to use `DateTimeOffset`.
 
 ## [0.3.0] - 2026-12-18
 

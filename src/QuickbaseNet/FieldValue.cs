@@ -5,8 +5,12 @@ namespace QuickbaseNet;
 
 /// <summary>A value to write to a field or compare in a filter.</summary>
 /// <remarks>
-/// Converts implicitly from the usual CLR types. <see cref="DateTime"/> and <see cref="DateTimeOffset"/> are written as
-/// ISO 8601 in UTC, with unspecified kinds treated as UTC. Use <see cref="Date(DateTime)"/> for date fields.
+/// Converts implicitly from the usual CLR types. For date-time fields, prefer <see cref="DateTimeOffset"/>
+/// to make the offset explicit. Writes and filters format the instant as ISO 8601 in UTC.
+/// For <see cref="DateTime"/>, <see cref="DateTimeKind.Utc"/> keeps the given time and
+/// <see cref="DateTimeKind.Local"/> converts from the machine's local time zone to UTC.
+/// <see cref="DateTimeKind.Unspecified"/> treats the given time as UTC without applying a local offset.
+/// Use <see cref="Date(DateTime)"/> for date fields.
 /// </remarks>
 public readonly struct FieldValue : IEquatable<FieldValue>
 {

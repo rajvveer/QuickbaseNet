@@ -81,6 +81,14 @@ await foreach (var project in qb.Records.QueryAllAsync<Project>(new RecordQuery 
 
 `ReadOnly = true` fields are read but never written, which is what you want for lookups, formulas and summaries.
 
+For date-time fields, prefer `DateTimeOffset` so the offset is explicit. QuickbaseNet writes the instant in UTC. If you map a `DateTime` property, its `Kind` determines how QuickbaseNet interprets the time.
+
+| `DateTimeKind` | How QuickbaseNet writes the value |
+|---|---|
+| `Utc` | Keeps the UTC time. |
+| `Local` | Converts from the machine's local time zone to UTC. |
+| `Unspecified` | Treats the clock time as UTC without applying a local offset. |
+
 If a type cannot get a generated mapper you get a build warning that says why (QBN001 to QBN004): the type is not partial, a property type has no conversion or the type has no public parameterless constructor. For those cases there is a reflection fallback. It is marked `[RequiresUnreferencedCode]` so the trimmer tells you when you use it:
 
 ```csharp
@@ -267,6 +275,14 @@ var where = Filter.All(
     Filter.Any(Filter.Fid(8).Is("East"), Filter.Fid(8).Is("West")),
     Filter.Fid(9).AtLeast(1000));
 // {7.EX.'Open'}AND({8.EX.'East'}OR{8.EX.'West'})AND{9.GTE.'1000'}
+```
+
+Filters follow the same [date-time rules](#typed-mapping) as writes. For example, 09:00 with an explicit offset of +02:00 means 07:00 UTC. A `DateTime` with `Kind` set to `Unspecified` and the same clock time would instead match from 09:00 UTC.
+
+```csharp
+var start = new DateTimeOffset(2025, 6, 1, 9, 0, 0, TimeSpan.FromHours(2));
+var since = Filter.Fid(2).OnOrAfter(start);
+// {2.OAF.'2025-06-01T07:00:00.000Z'}
 ```
 
 | Method | Operator | Method | Operator |
